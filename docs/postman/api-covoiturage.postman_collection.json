@@ -1,0 +1,352 @@
+{
+  "info": {
+    "name": "api-covoiturage",
+    "_postman_id": "d2f5d170-12a4-4f6a-8c31-9c7e62c2b101",
+    "description": "Collection Postman v2.1 pour l'API REST Covoiturage (Laravel 13 + Sanctum).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "other_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trajet_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Lecture publique",
+      "item": [
+        {
+          "name": "Lister les trajets (paginés)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/trajets"
+          }
+        },
+        {
+          "name": "Filtrer les trajets par ville de départ",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/trajets?ville_depart=sidi-bouzid"
+          }
+        },
+        {
+          "name": "Filtrer les trajets par option (bonus)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/trajets?option=climatisation"
+          }
+        },
+        {
+          "name": "Lister les villes de départ",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/villes-depart"
+          }
+        },
+        {
+          "name": "Lister les options (bonus)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/options"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentification et scénarios d'écriture",
+      "item": [
+        {
+          "name": "Connexion valide (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('token', data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rakia@covoiturage.tn\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "Connexion invalide (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rakia@covoiturage.tn\",\n  \"password\": \"mauvais-mot-de-passe\"\n}"
+            },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "Créer un trajet sans jeton (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ville_depart_id\": 1,\n  \"titre\": \"Test sans jeton\",\n  \"destination\": \"Tunis\",\n  \"date_depart\": \"2026-12-20T08:00:00Z\",\n  \"places_disponibles\": 3,\n  \"prix_par_place\": 20\n}"
+            },
+            "url": "{{base_url}}/api/trajets"
+          }
+        },
+        {
+          "name": "Créer un trajet invalide (422 en français)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ville_depart_id\": 1,\n  \"titre\": \"\",\n  \"destination\": \"Tunis\",\n  \"date_depart\": \"2026-12-20T08:00:00Z\",\n  \"places_disponibles\": 0,\n  \"prix_par_place\": 0\n}"
+            },
+            "url": "{{base_url}}/api/trajets"
+          }
+        },
+        {
+          "name": "Créer un trajet valide (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('trajet_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ville_depart_id\": 1,\n  \"titre\": \"Sidi Bouzid -> Tunis express\",\n  \"destination\": \"Tunis\",\n  \"description\": \"Départ devant la faculté, coffre spacieux.\",\n  \"date_depart\": \"2026-12-20T07:30:00Z\",\n  \"places_disponibles\": 3,\n  \"prix_par_place\": 22,\n  \"est_actif\": true,\n  \"options\": [1, 2]\n}"
+            },
+            "url": "{{base_url}}/api/trajets"
+          }
+        },
+        {
+          "name": "Connexion second conducteur (pour test 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('other_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmed@covoiturage.tn\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "Modifier le trajet d'un autre conducteur (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{other_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ville_depart_id\": 1,\n  \"titre\": \"Tentative non autorisée\",\n  \"destination\": \"Tunis\",\n  \"date_depart\": \"2026-12-20T07:30:00Z\",\n  \"places_disponibles\": 2,\n  \"prix_par_place\": 20\n}"
+            },
+            "url": "{{base_url}}/api/trajets/{{trajet_id}}"
+          }
+        },
+        {
+          "name": "Supprimer son propre trajet (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/trajets/{{trajet_id}}"
+          }
+        },
+        {
+          "name": "Déconnexion (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/logout"
+          }
+        },
+        {
+          "name": "Réutiliser un jeton révoqué (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ville_depart_id\": 1,\n  \"titre\": \"Avec jeton révoqué\",\n  \"destination\": \"Tunis\",\n  \"date_depart\": \"2026-12-20T07:30:00Z\",\n  \"places_disponibles\": 2,\n  \"prix_par_place\": 20\n}"
+            },
+            "url": "{{base_url}}/api/trajets"
+          }
+        }
+      ]
+    }
+  ]
+}
