@@ -20,6 +20,7 @@ class IndexTrajetRequest extends FormRequest
         return [
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
             'ville_depart' => ['nullable', 'string', 'exists:ville_departs,slug'],
+            'option' => ['nullable', 'string', 'exists:options,slug'],
         ];
     }
 
@@ -33,6 +34,7 @@ class IndexTrajetRequest extends FormRequest
             'per_page.min' => 'Le champ nombre par page doit être au moins de :min.',
             'per_page.max' => 'Le champ nombre par page ne peut pas dépasser :max.',
             'ville_depart.exists' => 'La ville de départ sélectionnée est invalide.',
+            'option.exists' => "L'option sélectionnée est invalide.",
         ];
     }
 }

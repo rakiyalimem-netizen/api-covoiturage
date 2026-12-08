@@ -26,6 +26,10 @@ class TrajetController extends Controller
                 $request->validated('ville_depart'),
                 fn (Builder $query, string $slug) => $query->whereRelation('villeDepart', 'slug', $slug)
             )
+            ->when(
+                $request->validated('option'),
+                fn (Builder $query, string $slug) => $query->whereRelation('options', 'slug', $slug)
+            )
             ->latest('id')
             ->paginate($perPage)
             ->withQueryString();
